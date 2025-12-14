@@ -1,0 +1,23 @@
+flowchart TB
+    U[Rider App]
+    G[API Gateway]
+    L[Location Service]
+    M[Matching Service]
+    D[Driver App]
+    T[Trip Service]
+    P[Payment Service]
+    MAP[Maps API]
+    DB[(Location Store - Redis Geo)]
+
+    U -->|1. Request Ride | G
+    G -->|2. Forward| M
+    M -->|3. Get Nearby Drivers| L
+    L -->|4. Geo Query| DB
+    DB -->|5. Nearby Drivers| L
+    L -->|6. Send to Matching| M
+    M -->|7. Select Best Driver| D
+    D -->|8. Accept Ride| M
+    M -->|9. Confirm Trip| T
+    T -->|10. Create Trip Record| P
+    P -->|11. Pre-authorize Payment| MAP
+    T -->|12. Confirm Ride to User| U

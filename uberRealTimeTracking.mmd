@@ -1,0 +1,11 @@
+flowchart LR
+    DriverApp[Driver App]
+    WS[WebSocket Gateway]
+    PubSub[Kafka]
+    LocationService[Location Service]
+    RiderApp[Rider App]
+
+    DriverApp -->|GPS updates | WS
+    WS --> PubSub
+    PubSub --> LocationService
+    LocationService -->|Broadcast location| RiderApp

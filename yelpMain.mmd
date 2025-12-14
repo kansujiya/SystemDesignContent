@@ -1,0 +1,31 @@
+flowchart TB
+
+    User[Mobile]
+
+    %% GATEWAY
+    Gateway[API Gateway]
+
+    %% SERVICES
+    Search[Search Service]
+    Location[Location Service]
+
+    %% DATA SOURCES
+    Cache[(Redis Cache)]
+    SearchIndex[(Elasticsearch Index)]
+    BusinessDB[(Business DB - MongoDB)]
+
+    %% DATA FLOW
+    User -->|1. Search Query + Location| Gateway
+    Gateway -->|2. Forward Request| Search
+    Search -->|3. Get Nearby Businesses| Location
+    Location -->|4. Geo Query| BusinessDB
+    BusinessDB -->|5. Return Nearby IDs| Location
+    Location -->|6. Return Coordinates| Search
+    Search -->|7. Check Cache| Cache
+    Cache -->|8a. Cache Hit → Return Results| Search
+    Search -->|8b. Cache Miss → Query Index| SearchIndex
+    SearchIndex -->|9. Return Matching Results| Search
+    Search -->|10. Enrich with Business Details| BusinessDB
+    BusinessDB -->|11. Return Business Info| Search
+    Search -->|12. Return Final Results| Gateway
+    Gateway -->|13. Send Response| User

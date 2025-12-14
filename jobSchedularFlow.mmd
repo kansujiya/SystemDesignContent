@@ -1,0 +1,8 @@
+flowchart TB
+    User[User / API] --> Scheduler[Scheduler Leader]
+    Scheduler -->|Store Job| DB[(Job Store)]
+    Scheduler -->|Push Ready Job| MQ[(Distributed Queue)]
+    MQ --> Worker[Worker Node]
+    Worker -->|Update State| Redis[(State Store)]
+    Worker -->|Write Logs & Results| DB
+    Worker -->|Report Metrics| Monitor[(Prometheus/Grafana)]

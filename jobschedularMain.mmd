@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph User_Interface
+        API[Job API / CLI / Dashboard]
+    end
+
+    subgraph Scheduler_Cluster
+        Leader[Leader Scheduler]
+        Follower1[Follower Scheduler 1]
+        Follower2[Follower Scheduler 2]
+        LE["Leader Election (etcd / Zookeeper)"]
+    end
+
+    subgraph Queue_Layer
+        MQ[(Distributed Queue - Kafka / RabbitMQ)]
+    end
+
+    subgraph Worker_Cluster
+        W1[Worker Node 1]
+        W2[Worker Node 2]
+        W3[Worker Node 3]
+    end
+
+    subgraph Storage_Layer
+        JS[(Job Store - PostgreSQL / MongoDB)]
+        SR[(State Store - Redis)]
+        LOG[(Job Logs / Prometheus)]
+    end
+
+    API --> Leader
+    Leader --> LE
+    Leader --> JS
+    Leader --> MQ
+    MQ --> W1
+    MQ --> W2
+    MQ --> W3
+    W1 --> SR
+    W2 --> SR
+    W3 --> SR
+    W1 --> JS
+    W2 --> JS
+    W3 --> JS
+    Leader --> LOG

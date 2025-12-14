@@ -1,0 +1,62 @@
+flowchart TB
+    %% CLIENT LAYER
+    subgraph Client_Layer
+        R1[Rider App]
+        D1[Driver App]
+    end
+
+    %% GATEWAY
+    subgraph Gateway
+        G1[API Gateway]
+    end
+
+    %% CORE SERVICES
+    subgraph Core_Services
+        U1[User Service]
+        L1[Location Service]
+        M1[Matching Service]
+        T1[Trip Service]
+        P1[Payment Service]
+        N1[Notification Service]
+        PR1[Pricing Service]
+    end
+
+    %% DATA LAYER
+    subgraph Data_Layer
+        DB1[(User DB - PostgreSQL)]
+        DB2[(Trip DB - Cassandra)]
+        DB3[(Location Store - Redis/GeoSpatial)]
+        DB4[(Payment DB - MySQL)]
+        DB5[(Analytics - BigQuery)]
+    end
+
+    %% EXTERNALS
+    subgraph External_Services
+        MAP[Maps API]
+        PAY[Payment Gateway]
+        MSG[Push/SMS Service]
+    end
+
+    %% CONNECTIONS
+    R1 --> G1
+    D1 --> G1
+    G1 --> U1
+    G1 --> L1
+    G1 --> M1
+    G1 --> T1
+    G1 --> P1
+    G1 --> PR1
+
+    L1 --> DB3
+    M1 --> L1
+    M1 --> U1
+    M1 --> T1
+
+    T1 --> DB2
+    U1 --> DB1
+    P1 --> DB4
+    PR1 --> DB5
+
+    L1 --> MAP
+    P1 --> PAY
+    N1 --> MSG
